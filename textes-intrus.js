@@ -116,7 +116,7 @@
 "Olives / Cornichons":["saumure","À combien tu en picorerais directement dans le bocal ?","Aucune envie","Je pioche direct"],
 "Saucisson / Jambon cru":["tranche","À combien tu en mettrais dans un sandwich ?","Aucune envie","Très volontiers"],
 "Camembert / Roquefort":["affinage","À combien tu aimes quand le goût est bien prononcé ?","Je n’aime pas","J’adore"],
-"Baguette / Pain de mie":["","À combien tu tiens à en avoir pour le petit déjeuner ?","Ça m’est égal","J’y tiens beaucoup"],
+"Baguette / Pain de mie":["croûte","À combien tu tiens à en avoir pour le petit déjeuner ?","Ça m’est égal","J’y tiens beaucoup"],
 "Croque-monsieur / Panini":["pressé","À combien ça te tente quand c’est bien chaud ?","Pas du tout","Énormément"],
 "Sandwich / Wrap":["garniture","À combien tu choisirais ça pour un pique-nique ?","Aucune envie","Mon premier choix"],
 "Quiche / Cake salé":["démouler","À combien ça te tente d’en refaire avec les restes du frigo ?","Pas du tout","Énormément"],
@@ -469,7 +469,7 @@
 "Sexfriend / Amant":["mensonge","À combien tu trouves ça risqué ?","Sans risque","Très risqué"],
 "Sieste crapuleuse / Sexe au réveil":["rideaux","À combien c’est ton moment préféré ?","Pas du tout","Le meilleur"],
 "Marche de la honte / Réveil chez un inconnu":["chaussures","À combien tu l’assumes ?","Je me cache","Tête haute"],
-"Lap dance / Pole dance":["billet","À combien tu tenterais devant ton couple ?","Jamais","Avec plaisir"],
+"Lap dance / Pole dance":["billet","À combien tu tenterais devant la personne avec qui tu es ?","Jamais","Avec plaisir"],
 "OnlyFans / Webcam coquine":["abonnement","À combien tu pourrais en faire contre de l’argent ?","Jamais","Demain"]};
   const EN_ATTENTE = []; // règles dont les textes ne sont pas encore validés par Aurélien : visibles, mais pas jouables
   if (typeof module !== 'undefined') module.exports = { TEXTES, EN_ATTENTE }; else { racine.TEXTES_INTRUS = TEXTES; racine.TEXTES_EN_ATTENTE = EN_ATTENTE; }
