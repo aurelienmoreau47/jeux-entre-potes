@@ -1,10 +1,9 @@
 // Le jeu « L'imposteur » (id « intrus » dans le code) : les écrans. Les règles et les points sont dans intrus-regles.js.
 'use strict';
 (() => {
-  const R = IntrusRegles, { ui, outils } = Appli, { esc, nom, av, grand, bouton, lien, liste, grille } = outils;
+  const R = IntrusRegles, { ui, outils } = Appli, { esc, nom, av, grand, bouton, lien, liste, grille, s, haut, tete, ecran, portraits, etape, tableau, classement, ecranFin, ligne, valeur, num } = outils;
   const E = () => Appli.etat;
   const NOMS_TYPES = { proche: 'Un mot proche', sans: 'Aucun mot', melange: 'Un mélange', surprise: 'Surprise' };
-  const s = n => (n > 1 ? 's' : '');
 
   // ---------- Partie et manches ----------
   const reglagesGardes = () => ({ type: 'proche', manches: 4, mode: 'classique', regle: null, exclues: [], ...E().reglages.intrus });
@@ -53,22 +52,13 @@
   const annonce = p => (p.manche.regle === 'moitie' ? 'Deux camps, pas d’imposteur' : p.manche.regle === 'personne' ? 'Peut-être un imposteur' : p.nb > 1 ? `${p.nb} imposteurs parmi vous` : '1 imposteur parmi vous');
 
   // ---------- Morceaux ----------
-  const haut = (titre, retour) => `<div class="haut">${retour ? lien('jeu-retour', '‹ Retour') : ''}<h2 style="flex:1">${titre}</h2>${lien('quitter', 'Quitter', 'discret')}</div>`;
-  const tete = (h, p) => `<div class="tete"><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
-  const ecran = (contenu, classe = '') => `<div class="ecran ${classe}">${contenu}</div>`;
   const file = ordre => `<div class="file" style="--l:${100 / (ordre.length <= 6 ? ordre.length : Math.ceil(ordre.length / 2))}%">${ordre.map(id => `<div>${av(id)}<span>${nom(id)}</span></div>`).join('')}</div>`;
-  // Une personne : grand portrait. Plusieurs : une carte chacune.
-  const portraits = (ids, detail, anneau) => (ids.length === 1 ? grand(ids[0], anneau ? 'anneau' : '')
-    : `<div class="lignes plein">${ids.map(id => `<div class="duo carte"><span class="cadre">${av(id)}</span><span><strong>${nom(id)}</strong>${detail ? detail(id) : ''}</span></div>`).join('')}</div>`);
   const taille = (mot, max) => { const l = mot.length, long = Math.max(...mot.split(/\s/).map(x => x.length)); return `font-size:min(${Math.round(max * (l <= 11 ? 1 : l <= 20 ? .76 : .64))}px, ${Math.floor(150 / Math.max(long, 11) * max / 46)}vw)`; };
 
   // Deux cartes côte à côte à la révélation : le mot le plus long doit tenir dans une demi-largeur.
   const tailleDuo = mot => `font-size:min(27px, ${Math.floor(560 / Math.max(...mot.split(/[\s-]/).map(x => x.length))) / 10}vw)`;
 
-  const etape = (n, titre, texte) => `<div class="regle carte">${n ? `<b>${n}</b>` : ''}<span><strong>${titre}</strong><span>${texte}</span></span></div>`;
   const etapesRegle = (id, points) => { const x = REGLES_PLUS[id]; return `<div class="regles grandes plein">${x.etapes.concat([[points ? 'Les points' : 'À la fin', points ? x.points : x.sinon]]).map(([a, b], i) => etape(i + 1, a, b)).join('')}</div>`; };
-  // Tout le monde ensemble, quand il n'y a personne à montrer du doigt.
-  const tableau = ids => grille(ids, [], '').replace(/<button/g, '<div').replace(/<\/button/g, '</div').replace(/ aria-pressed="false" data-a="" data-v="[^"]*"/g, '');
 
   // Le rôle secret, sous le mot. Les autres voient une ligne aussi, pour que personne ne se trahisse en lisant.
   function secret(m, id) {
@@ -127,6 +117,7 @@
     : `<div class="boutons">${p.numero < p.manches ? bouton('suivante', 'Manche suivante') : bouton('rejouer', 'Rejouer')}${bouton('accueil', p.numero < p.manches ? 'Arrêter là' : 'Retour à l’accueil', { second: 1 })}</div>`);
 
   const ecrans = {
+    fin: ecranFin,
     regle(p) {
       const x = REGLES_PLUS[p.manche.regle];
       return ecran(`${haut(`Manche ${p.numero} sur ${p.manches}${p.mode === 'surprise' ? ' · Règle surprise' : ''}`)}${tete(x.nom, x.phrase)}${etapesRegle(p.manche.regle, p.points)}${bouton('annoncee', 'Distribuer les mots')}`);
@@ -194,18 +185,9 @@
       const g = p.manche.gains, tri = p.manche.joueurs.slice().sort((a, b) => total(p, b) - total(p, a) || g[b] - g[a]);
       const max = total(p, tri[0]), tetes = tri.filter(id => total(p, id) === max), encore = p.numero < p.manches;
       return ecran(`${haut(`Manche ${p.numero} sur ${p.manches}`, true)}${tete(tetes.length > 2 ? `Égalité à ${tetes.length} en tête` : `${liste(tetes)} en tête`)}
-        <div class="lignes plein">${tri.map(id => `<div class="ligne carte ${tetes.includes(id) ? 'choisi' : ''}"><span class="cadre">${av(id)}</span><strong>${nom(id)}</strong><span class="gain">${g[id] ? '+' + g[id] : ''}</span><span class="total">${total(p, id)}</span></div>`).join('')}</div>
+        ${classement(tri, g, id => total(p, id))}
         ${encore ? `<div class="centre">${lien('changer', 'Quelqu’un arrive ou s’en va ?', 'discret')}</div>` : ''}
         <div class="boutons">${encore ? bouton('suivante', 'Manche suivante') + bouton('fin', 'Arrêter là', { second: 1 }) : bouton('fin', 'Voir qui gagne')}</div>`);
-    },
-    fin(p) {
-      const tous = Object.keys(p.scores).sort((a, b) => p.scores[b] - p.scores[a]), max = p.scores[tous[0]];
-      const g = tous.filter(id => p.scores[id] === max), autres = tous.slice(g.length, g.length + 3), pts = n => `${n} point${s(n)}`;
-      const montres = g.slice(0, 3);
-      return ecran(`<div class="haut"><h2>Fin de la partie</h2></div>${tete(p.cumul ? (g.length <= 3 ? `${liste(g)} en tête de la soirée !` : `Égalité à ${g.length} en tête !`) : g.length === 1 ? `${nom(g[0])} gagne la partie !` : g.length <= 3 ? `${liste(g)} gagnent !` : `Égalité à ${g.length} !`)}
-        ${portraits(montres, () => `<span class="vif">${pts(max)}</span>`, 1)}${g.length === 1 ? `<strong class="centre" style="font-size:24px;font-weight:600">${pts(max)}</strong>` : ''}
-        ${autres.length ? `<div class="suivants">${autres.map(id => `<div class="carte">${av(id)}<strong>${nom(id)}</strong>${pts(p.scores[id])}</div>`).join('')}</div>` : ''}
-        <div class="boutons">${bouton('rejouer', 'Rejouer')}${bouton('accueil', 'Retour à l’accueil', { second: 1 })}</div>`, 'revele');
     },
   };
 
@@ -303,11 +285,9 @@
     phrase: 'Vous avez tous le même mot, sauf un. Trouvez l’imposteur avant qu’il ne vous échappe.',
     // Une ligne par réglage. Les choix longs s'ouvrent dans un panneau, les règles du jeu sont derrière le « ? ».
     reglages() {
-      const r = preparer(), max = R.nbMax(r.n), num = (a, v, on, off) => `<button class="num ${on ? 'pris' : ''}" aria-pressed="${!!on}" data-a="${a}" data-v="${v}" ${off ? 'disabled' : ''}>${v}</button>`;
+      const r = preparer(), max = R.nbMax(r.n);
       const choisie = r.mode === 'choisie' && r.regle, bloquee = choisie && raison(r.regle, r.n, r.nb), possibles = jouables(r.n, r.nb, r.exclues), tout = jouables(r.n, r.nb).length;
       const moitie = choisie === 'moitie', sansType = moitie || choisie === 'personne', vide = r.mode === 'surprise' && !possibles.length, off = bloquee || vide;
-      const ligne = (titre, sous, droite, attr = '', alerte) => `<${attr ? 'button' : 'div'} class="param carte" ${attr}><span><strong>${titre}</strong>${sous ? `<small class="${alerte ? 'vif' : ''}">${sous}</small>` : ''}</span>${droite}</${attr ? 'button' : 'div'}>`;
-      const valeur = x => `<span class="valeur">${x}<i>›</i></span>`;
       return ecran(`<div class="haut">${lien('retour', '‹ Retour')}<h2>${r.n} joueurs</h2></div>
         <div class="titre-jeu"><h1>L’imposteur</h1><button class="aide" data-a="aide" aria-label="Les règles du jeu">?</button></div>
         <div class="miniature m-intrus plein"></div>

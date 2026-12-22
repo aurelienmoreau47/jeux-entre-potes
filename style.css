@@ -81,10 +81,15 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .tranquille .scene { --image: url(images/scene-tranquille.webp); } .soiree .scene { --image: url(images/scene-soiree.webp); }
 .barre { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--discret); font-size: 16px; font-weight: 600; }
 .barre span:last-child { font-size: 14px; color: var(--accent); }
-.vitrine { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-color: var(--accent); min-height: 270px; }
-.vitrine .miniature { margin: -8px -8px 0; min-height: 80px; border-radius: 14px; }
-.vitrine strong { font-size: 28px; font-weight: 600; line-height: 1.1; }
-.vitrine .infos { font-size: 14px; color: var(--accent); }
+/* Une carte par jeu, toute la carte se touche */
+.etagere { display: grid; grid-auto-rows: 1fr; gap: 10px; }
+.vitrine { display: flex; overflow: hidden; min-height: 0; padding: 0; width: 100%; }
+.vitrine .miniature { flex: 0 0 42%; min-height: 0; border-radius: 0; }
+.vitrine .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px 14px; }
+.vitrine strong { font-size: clamp(20px, 6.2vw, 24px); font-weight: 600; line-height: 1.1; } .vitrine .infos { font-size: 13px; color: var(--accent); } .vitrine .phrase { font-size: 14px; line-height: 1.35; color: var(--discret); }
+.vitrine:active { transform: scale(.98); }
+@media (max-height: 700px) { .vitrine .texte { gap: 3px; padding: 6px 12px; } .vitrine .phrase { font-size: 13px; line-height: 1.25; } }
+@media (max-height: 600px) { .vitrine .phrase { display: none; } .tete p { font-size: 14px; } }
 .foule { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px 0; min-height: 0; overflow: hidden; }
 .foule > div { display: flex; justify-content: center; width: 100%; }
 .foule .av { width: var(--t); margin: 0 -5px; border: 3px solid var(--carte); }
@@ -139,6 +144,7 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .aide { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font-size: 20px; font-weight: 700; text-align: center; }
 .miniature { border-radius: 20px; background: var(--ciel) center / cover no-repeat; min-height: 90px; }
 .tranquille .m-intrus { background-image: url(images/jeu-intrus-tranquille.webp); } .soiree .m-intrus { background-image: url(images/jeu-intrus-soiree.webp); }
+.tranquille .m-note { background-image: url(images/jeu-note-tranquille.webp); } .soiree .m-note { background-image: url(images/jeu-note-soiree.webp); }
 .ecran > .miniature { flex: 0 1 auto !important; aspect-ratio: 3 / 2; } /* jamais rognée sur les côtés : ce sont les lignes qui prennent la place en trop */
 .params { display: grid; grid-auto-rows: 1fr; gap: 8px; flex: 1 0 auto !important; }
 .param { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 6px 8px 6px 16px; width: 100%; }
@@ -173,10 +179,25 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .revele .cadre > .av { animation: pop .5s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } }
 
+/* La note secrète */
+.chiffre { font-weight: 700; color: var(--accent); font-size: 88px; line-height: 1; font-variant-numeric: tabular-nums; } .secret .chiffre { font-size: 88px; color: var(--accent); }
+.chiffre.rond { flex: none; min-width: 84px; height: 84px; border-radius: 999px; background: var(--accent); color: var(--sur); font-size: 48px; display: grid; place-items: center; } .chiffre.large { font-size: 26px; padding: 0 16px; }
+.ma-note { gap: 8px; padding: 14px 18px; } .echelle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; width: 100%; } .echelle i { height: 10px; border-radius: 999px; background: var(--fond); } .echelle i.on { background: var(--accent); } .feuille .echelle i:not(.on) { background: var(--carte); }
+.bornes { display: flex; justify-content: space-between; width: 100%; } .bornes span { font-size: 13px; }
+.annonce { display: flex; align-items: center; gap: 16px; } .annonce .tete { flex: 1; min-width: 0; } .annonce h1 { font-size: clamp(24px, 7.4vw, 30px); }
+.soude { white-space: nowrap; }
+.grande-note { flex: 2 1 0 !important; display: grid; place-items: center; container-type: size; } .grande-note .chiffre { font-size: min(44cqw, 78cqh, 200px); }
+.themes { display: flex; flex-direction: column; gap: 10px; flex: 1 0 auto !important; min-height: 0; }
+.theme { flex: 1; min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 10px 16px; } .theme b { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--fond); color: var(--discret); display: grid; place-items: center; font-size: 16px; } .theme strong { flex: 1; font-size: 20px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.theme.actif { flex: 3; min-height: 130px; flex-direction: column; justify-content: center; text-align: center; } .theme.actif b { background: var(--accent); color: var(--sur); } .theme.actif strong { flex: none; font-size: clamp(28px, 9vw, 38px); line-height: 1.12; }
+.theme.cache { border-radius: 20px; border: 1.5px dashed color-mix(in srgb, var(--discret) 45%, transparent); color: var(--discret); font-size: 15px; }
+.haut.deux .lien { font-size: 14px; } .haut.deux .lien:only-child { margin: -12px auto; }
+.revele .chiffre { animation: pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+
+@media (max-height: 700px) { .chiffre, .secret .chiffre { font-size: 64px; } .chiffre.rond { min-width: 68px; height: 68px; font-size: 38px; } .chiffre.large { font-size: 22px; } .theme { min-height: 48px; padding: 6px 14px; } .theme strong { font-size: 18px; } .theme.actif { min-height: 110px; gap: 8px; } .ma-note { gap: 6px; padding: 10px 16px; } .lignes:has(> .ligne:nth-child(8)) { gap: 6px; } .lignes:has(> .ligne:nth-child(8)) .ligne { min-height: 34px; } .lignes:has(> .ligne:nth-child(8)) .total { font-size: 22px; } }
+@media (max-height: 600px) { .theme { min-height: 42px; } .theme.actif { min-height: 92px; } .theme.actif strong { font-size: 25px; } .grande-note { min-height: 90px; } }
 @media (max-height: 700px) { .ecran { gap: 10px; padding-top: calc(env(safe-area-inset-top) + 14px); padding-bottom: calc(env(safe-area-inset-bottom) + 14px); } .accueil { padding-top: 0; } .bouton { min-height: 52px; } .bouton.second { min-height: 44px; } .pill { min-height: 40px; } .regle { min-height: 64px; } .choix { gap: 6px; } }
 @media (max-height: 700px) { .params { grid-auto-rows: auto; } }
-@media (max-height: 700px) { .vitrine { padding: 14px 16px; gap: 8px; } .vitrine p { display: none; } }
-@media (max-height: 600px) { .vitrine p { display: block; } .vitrine .miniature { display: none; } .vitrine { min-height: 200px; justify-content: space-between; } .tete p { font-size: 14px; } }
 @media (max-height: 700px) { .plaidoiries:has(> :nth-child(7)) { display: grid; grid-template-columns: 1fr 1fr; } .plaidoiries:has(> :nth-child(7)) i { font-size: 0; } .plaidoiries:has(> :nth-child(7)) i::after { content: ' → '; font-size: 14px; } .plaidoiries:has(> :nth-child(7)) .carte { padding: 2px 6px; gap: 4px; } .plaidoiries:has(> :nth-child(7)) .av { width: 26px; } .plaidoiries:has(> :nth-child(7)) span:not(.av) { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }
   .camps > .carte { padding: 10px 8px; gap: 8px; } .camps .carte > div > span { width: 19%; font-size: 12px; min-width: 0; } .camps .carte > div > span .av { width: min(46px, 100%); } .grandes .regle strong { font-size: 19px; } .grandes .regle span span { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
