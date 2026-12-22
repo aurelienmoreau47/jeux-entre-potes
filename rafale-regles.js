@@ -12,14 +12,11 @@
   function melanger(l, rng) { const r = l.slice(); for (let i = r.length - 1; i > 0; i--) { const j = hasard(i + 1, rng); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 
   // ---------- Mots ----------
-  // mots = { tous: { famille: [mots] }, soiree: {…}, oses: {…} }
+  // mots = { tous: { famille: [mots] } } : les mêmes dans toutes les ambiances
   const aPlat = x => Object.entries(x || {}).flatMap(([famille, l]) => l.map(c => ({ c, famille })));
-  function permis(mots, { ambiance, oses, celebrites, nulles = [] }) {
-    const ok = l => l.filter(x => !nulles.includes(x.c) && (celebrites || !CELEBRITES.includes(x.famille)));
-    return { tous: ok(aPlat(mots.tous)), soiree: ambiance === 'soiree' ? ok(aPlat(mots.soiree).concat(oses ? aPlat(mots.oses) : [])) : [] };
-  }
+  const permis = (mots, { celebrites, nulles = [] }) => aPlat(mots.tous).filter(x => !nulles.includes(x.c) && (celebrites || !CELEBRITES.includes(x.famille)));
   function compterMots(mots, o) {
-    const { tous, soiree } = permis(mots, o), l = tous.concat(soiree), vues = o.vues || {};
+    const l = permis(mots, o), vues = o.vues || {};
     return { total: l.length, reste: l.filter(x => !vues[x.c]).length };
   }
   // k mots : d'abord ceux jamais vus, puis au hasard parmi les plus anciens.
@@ -29,15 +26,13 @@
     return neufs.concat(melanger(anciens, rng).slice(0, manque));
   }
   // Les mots d'une partie. Les célébrités gardent leur part du stock (environ un quart), pour ne jamais en avoir 15 d'un coup.
-  // En Soirée, un tiers vient de la série Soirée, tant qu'elle a des mots jamais vus.
   function choisirMots(mots, o, nb, rng) {
-    const vues = o.vues || {}, { tous, soiree } = permis(mots, o), pris = [];
+    const vues = o.vues || {}, tous = permis(mots, o), pris = [];
     const ajouter = (l, k) => pris.push(...prendre(l.filter(x => !pris.includes(x)), Math.max(0, k), vues, rng));
-    ajouter(soiree.filter(x => !vues[x.c]), Math.round(nb / 3));
-    const stars = tous.filter(x => CELEBRITES.includes(x.famille)), reste = nb - pris.length;
-    ajouter(stars, Math.round(reste * stars.length / (tous.length || 1)));
+    const stars = tous.filter(x => CELEBRITES.includes(x.famille));
+    ajouter(stars, Math.round(nb * stars.length / (tous.length || 1)));
     ajouter(tous.filter(x => !stars.includes(x)), nb - pris.length);
-    ajouter(tous.concat(soiree), nb - pris.length);
+    ajouter(tous, nb - pris.length);
     return melanger(pris.map(x => x.c), rng);
   }
 

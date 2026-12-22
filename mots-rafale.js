@@ -1,7 +1,5 @@
 // Mots de La rafale, rangés par famille : uniquement ceux validés par Aurélien.
-//  - tous   : sortent dans toutes les ambiances. FABRIQUÉ par « node tests/charger-mots.js », ne pas modifier à la main.
-//  - soiree : seulement en Soirée. Même forme : { Objet: ['…'], Situation: ['…'] }
-//  - oses   : seulement en Soirée, et si « Mots osés » est activé (l'interrupteur apparaît dès qu'il y en a un). Jamais de personne réelle.
+// FABRIQUÉ par « node tests/charger-mots.js », ne pas modifier à la main. Les mêmes mots servent dans toutes les ambiances.
 // Les familles Chanteur, Sportif, Acteur et Personnage sont les célébrités, que l'interrupteur « Célébrités » retire.
 (function (racine) {
   const MOTS_RAFALE = {
@@ -19,10 +17,6 @@
       Acteur: ['Charlie Chaplin', 'Louis de Funès', 'Jackie Chan', 'Marilyn Monroe', 'Jim Carrey', 'Jean-Claude Van Damme'],
       Personnage: ['Harry Potter', 'Dark Vador', 'Spider-Man', 'Superman', 'Mario', 'Pikachu', 'Obélix', 'Elsa', 'Pinocchio', 'Aladin', 'Père Noël', 'Mary Poppins', 'Shrek', 'Mr Bean', 'Jack Sparrow', 'Yoda', 'Mercredi Addams', 'Cendrillon', 'Ariel', 'Le Petit Chaperon rouge', 'Bob l’éponge', 'Homer Simpson', 'Scooby-Doo', 'Sonic', 'Winnie l’ourson', 'Tarzan', 'Zorro', 'Mickey', 'Dora l’exploratrice', 'Sangoku', 'Naruto', 'Les Minions', 'Woody', 'Blanche-Neige', 'Pac-Man', 'Inspecteur Gadget', 'Popeye', 'Dracula', 'E.T.', 'Indiana Jones', 'Batman', 'Wonder Woman', 'Hulk', 'Capitaine Crochet', 'Simba', 'Stitch', 'Grand Méchant Loup', 'Lucky Luke', 'Bugs Bunny', 'Lara Croft', 'Le Joker', 'Godzilla', 'Buzz l’Éclair'],
       Jeu: ['Fléchettes'],
-    },
-    soiree: {
-    },
-    oses: {
     },
   };
   if (typeof module !== 'undefined') module.exports = MOTS_RAFALE; else racine.MOTS_RAFALE = MOTS_RAFALE;

@@ -7,9 +7,9 @@
   const RAPPEL = ['Décris comme tu veux, sans dire le mot.', 'Un seul mot par carte, pas un de plus.', 'Mime. Les bruits sont permis, pas les mots.'];
 
   // ---------- Réglages ----------
-  const reglage = () => ({ nb: 30, celebrites: true, oses: false, ...E().reglages.rafale });
+  const reglage = () => ({ nb: 30, celebrites: true, ...E().reglages.rafale });
   const regler = x => { E().reglages.rafale = { ...reglage(), ...x }; Appli.sauver(); Appli.afficher(); };
-  const options = () => ({ ambiance: E().ambiance, ...reglage(), vues: E().vues.rafale || {}, nulles: E().nulles.rafale || [] });
+  const options = () => ({ ...reglage(), vues: E().vues.rafale || {}, nulles: E().nulles.rafale || [] });
 
   // ---------- Partie ----------
   const nouvellePartie = () => {
@@ -99,7 +99,7 @@
   const tetes = l => `<span class="tetes">${l.map(av).join('')}</span>`;
   // Taille du mot : le plus long morceau tient toujours sur une ligne.
   const taille = c => `font-size:min(${c.length > 16 ? 50 : 60}px,${Math.floor(158 / Math.max(...c.split(/[ -]/).map(x => x.length)))}cqw)`;
-  const FAMILLE = {}; ['tous', 'soiree', 'oses'].forEach(k => R.aPlat(MOTS_RAFALE[k]).forEach(x => { FAMILLE[x.c] = x.famille; }));
+  const FAMILLE = Object.fromEntries(R.aPlat(MOTS_RAFALE.tous).map(x => [x.c, x.famille]));
   const carteMot = (c, e) => `<div class="mot carte plein bord-e${e}"><span>${esc(FAMILLE[c] || '')}</span><strong style="${taille(c)}">${esc(c)}</strong></div>`;
   const mots = n => `${n} mot${s(n)}`;
   // Les deux équipes et leurs points. jeu = l'équipe à entourer.
@@ -176,7 +176,6 @@
     aide: () => panneau('aide'),
     nb: v => regler({ nb: Number(v) }),
     celebrites: () => regler({ celebrites: !reglage().celebrites }),
-    'mots-oses': () => regler({ oses: !reglage().oses }),
     former: nouvellePartie,
     // Équipes
     melanger() { P().equipes = R.tirerEquipes(P().equipes.flat()); Appli.sauver(); Appli.afficher(); },
@@ -223,14 +222,13 @@
     quitter: 'La partie en cours est perdue. Les points de soirée déjà gagnés sont gardés.',
     entreTours: { peu: true, texte: 'Coche ceux qui continuent. Les points sont gardés.', bouton: 'On reprend' },
     reglages() {
-      const r = reglage(), oses = R.aPlat(MOTS_RAFALE.oses).length && E().ambiance === 'soiree';
+      const r = reglage();
       return ecran(`<div class="haut">${lien('retour', '‹ Retour')}<h2>${Appli.presents().length} joueurs</h2></div>
         <div class="titre-jeu"><h1>La rafale</h1><button class="aide" data-a="aide" aria-label="Les règles du jeu">?</button></div>
         <div class="miniature m-rafale plein"></div>
         <div class="params">
         ${ligne('Mots', `Environ ${DUREES[r.nb]} minutes`, `<span class="nums">${[20, 30, 40].map(n => num('nb', n, n === r.nb)).join('')}</span>`)}
         ${ligne('Célébrités', 'Chanteurs, sportifs, films et dessins animés', '<span class="inter"></span>', `role="switch" aria-checked="${r.celebrites}" data-a="celebrites"`)}
-        ${oses ? ligne('Mots osés', 'Des mots de sexe, entre adultes', '<span class="inter"></span>', `role="switch" aria-checked="${r.oses}" data-a="mots-oses"`) : ''}
         </div>
         ${bouton('former', 'Former les équipes')}`);
     },
