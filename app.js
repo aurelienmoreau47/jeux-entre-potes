@@ -7,7 +7,7 @@ const Appli = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Mémoire du téléphone ----------
-  const vide = { gens: [], presents: [], ambiance: 'tranquille', points: true, reglages: {}, vues: {}, nulles: {}, partie: null, scores: null };
+  const vide = { gens: [], presents: [], ambiance: 'tranquille', osees: false, points: true, reglages: {}, vues: {}, nulles: {}, partie: null, scores: null };
   let etat = { ...vide };
   try { etat = { ...vide, ...JSON.parse(localStorage.getItem(CLE) || '{}') }; } catch (e) { /* mémoire illisible : on repart à zéro */ }
   function sauver() {
@@ -93,9 +93,10 @@ const Appli = (() => {
 
   const panneaux = {
     ambiance() {
-      const o = (id, titre, sous, n) => `<button class="option carte ${etat.ambiance === id ? 'choisi' : ''}" aria-pressed="${etat.ambiance === id}" data-a="choix-ambiance" data-v="${id}">${rond(n)}<span><strong>${titre}</strong><small>${sous}</small></span></button>`;
+      const o = (id, titre, sous, n) => `<button class="option carte ${etat.ambiance === id ? 'choisi' : ''}" aria-pressed="${etat.ambiance === id}" data-a="choix-ambiance" data-v="${id}"><span class="en-${id}">${rond(n)}</span><span><strong>${titre}</strong><small>${sous}</small></span></button>`;
       return `<div class="haut"><span class="tetes">${presents().slice(0, 7).map(av).join('')}</span>${lien('joueurs', 'Modifier')}</div><h1>Ce soir, c’est plutôt…</h1>
         ${o('tranquille', 'Tranquille', 'Au calme, on discute', 0)}${o('soiree', 'Soirée', 'Ça bouge, ça chambre', 3)}
+        ${etat.ambiance === 'soiree' ? `<button class="reglage" role="switch" aria-checked="${!!etat.osees}" data-a="osees"><span><strong>Paires osées</strong><small>Des mots de sexe, entre adultes</small></span><span class="inter"></span></button>` : ''}
         <button class="reglage" role="switch" aria-checked="${etat.points}" data-a="points-oui-non"><span><strong>Compter les points</strong><small>Un gagnant à la fin de la partie</small></span><span class="inter"></span></button>${bouton('fermer', 'Valider')}`;
     },
     quitter: () => `<h1>On arrête la partie ?</h1><p>${etat.partie && etat.partie.points ? 'La manche en cours est perdue. Les points déjà gagnés sont gardés pour le jeu suivant.' : 'La manche en cours est perdue.'}</p>${bouton('fermer', 'Continuer à jouer')}${bouton('abandonner', 'Arrêter la partie', { second: 1 })}`,
@@ -123,7 +124,7 @@ const Appli = (() => {
     derniere = cle;
     const p = $('panneau');
     p.className = ui.panneau ? 'ouvert' : '';
-    p.innerHTML = ui.panneau ? `<div class="feuille ${ui.panneau !== dernierPanneau ? 'monte' : ''}">${(panneaux[ui.panneau] || jeux[etat.partie.jeu].panneaux[ui.panneau])()}</div>` : '';
+    p.innerHTML = ui.panneau ? `<div class="feuille ${ui.panneau !== dernierPanneau ? 'monte' : ''}">${(panneaux[ui.panneau] || jeux[(etat.partie || {}).jeu || ui.jeu].panneaux[ui.panneau])()}</div>` : '';
     dernierPanneau = ui.panneau;
     boutonPerso();
     garderAllume();
@@ -168,6 +169,7 @@ const Appli = (() => {
     retourJeu() { ui.retourJeu = false; ui.edition = false; etat.presents = ui.avant; aller('jeu'); },
     ambiance() { ui.panneau = 'ambiance'; afficher(); },
     'choix-ambiance'(a) { etat.ambiance = a; sauver(); afficher(); },
+    osees() { etat.osees = !etat.osees; sauver(); afficher(); },
     'points-oui-non'() { etat.points = !etat.points; sauver(); afficher(); },
     joueurs: () => aller('qui'),
     fermer() { ui.panneau = null; afficher(); },
