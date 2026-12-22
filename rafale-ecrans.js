@@ -34,19 +34,12 @@
   }
   const vers = (p, ecran, montrer = false) => { p.ecran = ecran; ui.mot = montrer; Appli.aller('jeu'); };
 
-  // ---------- Sons : fabriqués par le téléphone, donc rien à télécharger ----------
-  let audio = null;
-  function reveillerSon() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch (e) { audio = null; } }
-  function son(hauteur, duree, volume = .25, quand = 0) {
-    if (!audio) return;
-    try {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + quand;
-      o.type = 'triangle'; o.frequency.value = hauteur; g.gain.setValueAtTime(volume, t); g.gain.setTargetAtTime(0, t + duree * .7, duree * .12);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + duree + .1);
-    } catch (e) { /* pas de son, le jeu continue */ }
-  }
+  // ---------- Sons (rafale-sons.js) ----------
+  // Un téléphone n'autorise le son qu'après un appui : on le réveille au lancement du tour. Sans son, le jeu continue.
+  let audio = null, jouer = null;
+  function reveillerSon() { try { if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); jouer = RafaleSons.creer(audio); } if (audio.state !== 'running') audio.resume(); } catch (e) { jouer = null; } }
+  function son(nom, n) { try { if (jouer) jouer(nom, n); } catch (e) { /* pas de son */ } }
   const vibrer = x => { try { if (navigator.vibrate) navigator.vibrate(x); } catch (e) { /* iPhone : pas de vibration */ } };
-  const bip = () => { son(880, .22, .5); son(880, .22, .5, .28); son(1175, .5, .5, .56); vibrer([200, 80, 200, 80, 400]); };
 
   // ---------- Chronomètre ----------
   // Il ne tourne que si le mot est à l'écran (ui.mot) : téléphone verrouillé ou pause, tout s'arrête et le mot se cache.
@@ -62,10 +55,10 @@
     } else {
       if (!t.vol) return;
       t.vol = Math.max(0, t.vol - dt);
-      if (!t.vol) { son(330, .5, .5); vibrer(400); return Appli.afficher(); }
+      if (!t.vol) { son('tard'); vibrer(400); return Appli.afficher(); }
     }
     const x = secondes(p);
-    if (x !== avant) { if (p.ecran === 'vol') son(660, .12); else { if (x <= 5) son(740, .08, .18); Appli.sauver(); } }
+    if (x !== avant) { if (p.ecran === 'vol') son('vol', x); else { if (x <= 5) son('tic', x); Appli.sauver(); } }
     peindre(p);
   }
   const secondes = p => Math.ceil((p.ecran === 'vol' ? p.tour.vol : p.tour.reste) / 1000);
@@ -75,7 +68,7 @@
     if (b) { b.style.transform = `scaleX(${p.tour.reste / R.TOUR})`; b.parentNode.parentNode.classList.toggle('presse', secondes(p) <= 10); }
   }
   function finDuTemps(p) {
-    bip();
+    son('fin'); vibrer([200, 80, 200, 80, 400]);
     const vol = R.sonner(p.tour); marquerVu(p.tour);
     p.tour.sonne = true;
     if (!vol) return vers(p, 'bilan');
@@ -89,7 +82,7 @@
     if (p.ecran !== 'tour' || !ui.mot || Date.now() - appui < 350) return;
     appui = Date.now();
     R.noter(t, etat); marquerVu(t);
-    if (etat === 'trouve') { son(990, .09, .22); vibrer(30); } else son(280, .1, .22);
+    if (etat === 'trouve') { son('trouve', R.compte(t, 'trouve')); vibrer(30); } else son('passe');
     if (!R.motEnCours(t)) return vers(p, 'bilan');
     Appli.sauver(); Appli.afficher();
   }
@@ -194,7 +187,7 @@
     reprendre() { const p = P(); reveillerSon(); if (p.ecran === 'vol') p.tour.vol = R.VOL; ui.mot = true; Appli.afficher(); lancerHorloge(); },
     trouve: () => repondre('trouve'),
     passer: () => repondre('passe'),
-    vole: () => finVol('vole'),
+    vole() { son('vole'); finVol('vole'); },
     'pas-vole': () => finVol('bip'),
     // Bilan
     corriger: () => panneau('corriger'),
