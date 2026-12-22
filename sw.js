@@ -1,0 +1,15 @@
+// Copie complète de l'appli sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
+// Changer VERSION à chaque mise en ligne, sinon les téléphones gardent l'ancienne.
+const VERSION = 'jeux-potes-1';
+const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'intrus-regles.js', 'intrus-ecrans.js', 'paires-intrus.js', 'manifest.webmanifest', 'police/outfit.woff2', 'icone-180.png', 'icone-192.png', 'icone-512.png',
+  ...['tranquille', 'soiree'].flatMap(a => ['scene', 'perso-1', 'perso-2', 'perso-3', 'perso-4'].map(n => `images/${n}-${a}.webp`))];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jeux-potes-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(VERSION).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});

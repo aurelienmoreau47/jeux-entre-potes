@@ -1,0 +1,16 @@
+# Dépôt public : seuls les fichiers de l'appli partent en ligne.
+*
+!.gitignore
+!index.html
+!style.css
+!app.js
+!intrus-regles.js
+!intrus-ecrans.js
+!paires-intrus.js
+!sw.js
+!manifest.webmanifest
+!icone-*.png
+!images/
+!images/*.webp
+!police/
+!police/outfit.woff2
