@@ -17,7 +17,10 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .vif { color: var(--accent); font-weight: 600; }
 
 /* Un écran remplit le téléphone ; s'il est vraiment trop petit, il défile. */
-#app { height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; }
+/* --h : la hauteur vraiment visible. Appli installée sur Android : 100dvh y est trop grand d'une cinquantaine de points (bug de Chrome), 100svh est juste. app.js vérifie. */
+:root { --h: 100vh; }
+@supports (height: 100dvh) { :root { --h: 100dvh; } @media (display-mode: standalone) { :root { --h: 100svh; } } }
+#app { height: var(--h); max-width: 520px; margin: 0 auto; }
 .ecran { height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); }
 .ecran > * { flex: none; }
 .entre { animation: entre .28s ease-out; }
@@ -95,10 +98,10 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .foule .av { width: var(--t); margin: 0 -5px; border: 3px solid var(--carte); }
 
 /* Panneau du bas */
-#panneau { position: fixed; inset: 0; background: rgba(5, 4, 12, .66); display: none; flex-direction: column; justify-content: flex-end; z-index: 5; }
+#panneau { position: fixed; inset: 0 0 auto; height: var(--h); background: rgba(5, 4, 12, .66); display: none; flex-direction: column; justify-content: flex-end; z-index: 5; }
 #panneau.ouvert { display: flex; animation: voile .2s; }
 @keyframes voile { from { background: transparent; } }
-.feuille { width: 100%; max-width: 520px; max-height: 94dvh; overflow-y: auto; margin: 0 auto; background: var(--carte); border-radius: 28px 28px 0 0; padding: 24px 20px calc(env(safe-area-inset-bottom) + 22px); display: flex; flex-direction: column; gap: 14px; }
+.feuille { width: 100%; max-width: 520px; max-height: 94%; overflow-y: auto; margin: 0 auto; background: var(--carte); border-radius: 28px 28px 0 0; padding: 24px 20px calc(env(safe-area-inset-bottom) + 22px); display: flex; flex-direction: column; gap: 14px; }
 .monte { animation: monte .28s ease-out; }
 @keyframes monte { from { transform: translateY(60%); } }
 .feuille h1 { font-size: 26px; }
@@ -119,7 +122,7 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .cumul .carte { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; min-width: 0; border-width: 0; } .cumul .carte:last-child:nth-child(odd) { grid-column: span 2; }
 .cumul .av { width: 44px; } .cumul b { flex: 1; font-weight: 600; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .cumul i { font-style: normal; font-weight: 600; font-size: 22px; }
 
-#message { position: fixed; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 92px); max-width: 420px; margin: 0 auto; background: var(--texte); color: var(--fond); border-radius: 20px; padding: 14px 18px; font-size: 15px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; }
+#message { position: fixed; left: 20px; right: 20px; bottom: calc(100% - var(--h) + env(safe-area-inset-bottom) + 92px); max-width: 420px; margin: 0 auto; background: var(--texte); color: var(--fond); border-radius: 20px; padding: 14px 18px; font-size: 15px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; }
 #message.vu { opacity: 1; }
 
 /* Jeu */
@@ -152,6 +155,12 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .param .valeur { flex: none; max-width: 62%; color: var(--accent); font-size: 16px; font-weight: 600; padding-right: 8px; } .valeur i { font-style: normal; font-size: 20px; line-height: 1; margin-left: 8px; }
 .nums { display: flex; gap: 4px; } .num { width: 42px; height: 42px; border-radius: 50%; font-size: 17px; font-weight: 600; text-align: center; color: var(--discret); } .num.pris { background: var(--accent); color: var(--sur); } .num:disabled { opacity: .4; cursor: default; }
 .param .inter { margin-right: 8px; }
+/* Deux réglages seulement sur un grand écran : tout s'agrandit au lieu de laisser du vide. */
+@media (min-height: 740px) {
+  .params:not(:has(> :nth-child(3))) .param { flex-direction: column; justify-content: center; gap: 14px; padding: 12px 16px; text-align: center; } .params:not(:has(> :nth-child(3))) .param > span:first-child { flex: none; }
+  .params:not(:has(> :nth-child(3))) strong { font-size: 20px; } .params:not(:has(> :nth-child(3))) small { font-size: 15px; } .params:not(:has(> :nth-child(3))) .valeur { max-width: none; padding: 0; font-size: 30px; line-height: 1.1; }
+  .params:not(:has(> :nth-child(3))) .nums { gap: 18px; } .params:not(:has(> :nth-child(3))) .num { width: 60px; height: 60px; font-size: 24px; } .params:not(:has(> :nth-child(3))) .num:not(.pris) { background: var(--fond); }
+}
 
 /* Règles en plus */
 .grandes .regle { gap: 18px; padding: 12px 20px; } .grandes .regle b { width: 48px; height: 48px; font-size: 24px; } .grandes .regle strong { font-size: 22px; line-height: 1.2; margin-bottom: 4px; } .grandes .regle span span { font-size: 17px; }
@@ -195,7 +204,7 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .revele .chiffre { animation: pop .5s cubic-bezier(.2, 1.4, .4, 1); }
 
 @media (max-height: 700px) { .chiffre, .secret .chiffre { font-size: 64px; } .chiffre.rond { min-width: 68px; height: 68px; font-size: 38px; } .chiffre.large { font-size: 22px; } .theme { min-height: 48px; padding: 6px 14px; } .theme strong { font-size: 18px; } .theme.actif { min-height: 110px; gap: 8px; } .ma-note { gap: 6px; padding: 10px 16px; } .lignes:has(> .ligne:nth-child(8)) { gap: 6px; } .lignes:has(> .ligne:nth-child(8)) .ligne { min-height: 34px; } .lignes:has(> .ligne:nth-child(8)) .total { font-size: 22px; } }
-@media (max-height: 600px) { .theme { min-height: 42px; } .theme.actif { min-height: 92px; } .theme.actif strong { font-size: 25px; } .grande-note { min-height: 90px; } }
+@media (max-height: 600px) { .theme { min-height: 42px; } .theme:not(.actif) strong { font-size: 16px; } .theme.actif { min-height: 92px; } .theme.actif strong { font-size: 25px; } .grande-note { min-height: 90px; } }
 @media (max-height: 700px) { .ecran { gap: 10px; padding-top: calc(env(safe-area-inset-top) + 14px); padding-bottom: calc(env(safe-area-inset-bottom) + 14px); } .accueil { padding-top: 0; } .bouton { min-height: 52px; } .bouton.second { min-height: 44px; } .pill { min-height: 40px; } .regle { min-height: 64px; } .choix { gap: 6px; } }
 @media (max-height: 700px) { .params { grid-auto-rows: auto; } }
 @media (max-height: 700px) { .plaidoiries:has(> :nth-child(7)) { display: grid; grid-template-columns: 1fr 1fr; } .plaidoiries:has(> :nth-child(7)) i { font-size: 0; } .plaidoiries:has(> :nth-child(7)) i::after { content: ' → '; font-size: 14px; } .plaidoiries:has(> :nth-child(7)) .carte { padding: 2px 6px; gap: 4px; } .plaidoiries:has(> :nth-child(7)) .av { width: 26px; } .plaidoiries:has(> :nth-child(7)) span:not(.av) { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }

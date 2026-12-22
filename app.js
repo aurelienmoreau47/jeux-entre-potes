@@ -231,6 +231,13 @@ const Appli = (() => {
     } catch (e) { veille = null; }
   }
 
+  // Filet de sécurité : si la page est plus haute que l'écran visible, on la ramène à sa taille. Jamais pendant une saisie, le clavier réduirait tout.
+  function ajusterHauteur() {
+    const v = window.visualViewport, r = document.documentElement;
+    if (!v || v.scale > 1.01 || (document.activeElement || {}).id === 'prenom') return;
+    r.style.removeProperty('--h');
+    if ($('app').offsetHeight > v.height + 1) r.style.setProperty('--h', Math.floor(v.height) + 'px');
+  }
   function demarrer() {
     document.addEventListener('click', e => {
       if (e.target.id === 'panneau') return actions.fermer();
@@ -244,6 +251,7 @@ const Appli = (() => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') { if (ui.mot) { ui.mot = false; afficher(); } } else garderAllume();
     });
+    ajusterHauteur(); [100, 600].forEach(t => setTimeout(ajusterHauteur, t)); addEventListener('resize', ajusterHauteur);
     history.pushState({}, '');
     addEventListener('popstate', () => { if (retour()) history.pushState({}, ''); });
 
