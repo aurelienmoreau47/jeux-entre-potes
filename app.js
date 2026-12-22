@@ -55,7 +55,7 @@ const Appli = (() => {
   const ecrans = {
     qui() {
       const g = etat.gens, p = presents(), n = p.length;
-      if (!g.length) return `<div class="ecran accueil"><div class="scene"></div><div class="tete"><h1>Qui est là ce soir ?</h1><p>Ajoute les joueurs un par un : un prénom, un personnage. L’appli s’en souviendra la prochaine fois.</p></div>
+      if (!g.length) return `<div class="ecran accueil"><div class="scene"><h1>Encore une</h1></div><div class="tete"><h1>Qui est là ce soir ?</h1><p>Ajoute les joueurs un par un : un prénom, un personnage. L’appli s’en souviendra la prochaine fois.</p></div>
         <div class="foule plein" style="--t:min(84px, 8.4vh)">${[[6, 7, 8, 10], [13, 14, 15, 18], [20, 21, 22, 23]].map(r => `<div>${r.map(rond).join('')}</div>`).join('')}</div>${bouton('nouveau', 'Ajouter le premier joueur')}</div>`;
       const cols = g.length < 4 ? 2 : 3, reste = cols - (g.length % cols);
       const texte = ui.edition ? 'Touche la personne à modifier.' : ui.retourJeu ? 'Coche ceux qui jouent la manche suivante. Les points sont gardés.' : n ? 'Touche les présents. Le groupe de la dernière fois est déjà coché.' : 'Touche les présents.';
@@ -76,11 +76,10 @@ const Appli = (() => {
         <button class="bouton" id="ok-perso" data-a="ok-perso"></button></div>`;
     },
     accueil() {
-      const p = presents(), j = Object.values(jeux)[0], deux = p.length > 5 ? Math.ceil(p.length / 2) : p.length, t = deux > 4 ? 66 : deux > 3 ? 78 : 92;
+      const p = presents(), j = Object.values(jeux)[0];
       return `<div class="ecran accueil"><div class="scene"><h1>${etat.ambiance === 'soiree' ? 'Allez,' : 'Ce soir,'}<br>on joue à quoi ?</h1></div>
         <button class="barre" data-a="ambiance"><span>${p.length} joueurs · ${etat.ambiance === 'soiree' ? 'Soirée' : 'Tranquille'}</span><span>Changer</span></button>
-        <div class="vitrine carte plein"><strong>${j.nom}</strong><span class="infos">${j.min} à ${j.max} joueurs · ${j.duree}</span><p>${j.phrase}</p>
-        <div class="foule" style="--t:${t}px">${[p.slice(0, deux), p.slice(deux)].map(r => `<div>${r.map(av).join('')}</div>`).join('')}</div>${bouton('jouer', 'Jouer', { v: j.id })}</div></div>`;
+        <div class="vitrine carte plein"><div class="miniature m-${j.id} plein"></div><strong>${j.nom}</strong><span class="infos">${j.min} à ${j.max} joueurs · ${j.duree}</span><p>${j.phrase}</p>${bouton('jouer', 'Jouer', { v: j.id })}</div></div>`;
     },
   };
   const titrePerso = () => (ui.fiche.nom.trim() ? `Qui es-tu, ${esc(ui.fiche.nom.trim())} ?` : 'Qui es-tu ?');
@@ -94,9 +93,8 @@ const Appli = (() => {
   const panneaux = {
     ambiance() {
       const o = (id, titre, sous, n) => `<button class="option carte ${etat.ambiance === id ? 'choisi' : ''}" aria-pressed="${etat.ambiance === id}" data-a="choix-ambiance" data-v="${id}"><span class="en-${id}">${rond(n)}</span><span><strong>${titre}</strong><small>${sous}</small></span></button>`;
-      return `<div class="haut"><span class="tetes">${presents().slice(0, 7).map(av).join('')}</span>${lien('joueurs', 'Modifier')}</div><h1>Ce soir, c’est plutôt…</h1>
+      return `<div class="haut"><span class="tetes">${presents().map(av).join('')}</span>${lien('joueurs', 'Modifier')}</div><h1>Ce soir, c’est plutôt…</h1>
         ${o('tranquille', 'Tranquille', 'Au calme, on discute', 0)}${o('soiree', 'Soirée', 'Ça bouge, ça chambre', 3)}
-        ${etat.ambiance === 'soiree' ? `<button class="reglage" role="switch" aria-checked="${!!etat.osees}" data-a="osees"><span><strong>Paires osées</strong><small>Des mots de sexe, entre adultes</small></span><span class="inter"></span></button>` : ''}
         <button class="reglage" role="switch" aria-checked="${etat.points}" data-a="points-oui-non"><span><strong>Compter les points</strong><small>Un gagnant à la fin de la partie</small></span><span class="inter"></span></button>${bouton('fermer', 'Valider')}`;
     },
     quitter: () => `<h1>On arrête la partie ?</h1><p>${etat.partie && etat.partie.points ? 'La manche en cours est perdue. Les points déjà gagnés sont gardés pour le jeu suivant.' : 'La manche en cours est perdue.'}</p>${bouton('fermer', 'Continuer à jouer')}${bouton('abandonner', 'Arrêter la partie', { second: 1 })}`,
@@ -169,7 +167,6 @@ const Appli = (() => {
     retourJeu() { ui.retourJeu = false; ui.edition = false; etat.presents = ui.avant; aller('jeu'); },
     ambiance() { ui.panneau = 'ambiance'; afficher(); },
     'choix-ambiance'(a) { etat.ambiance = a; sauver(); afficher(); },
-    osees() { etat.osees = !etat.osees; sauver(); afficher(); },
     'points-oui-non'() { etat.points = !etat.points; sauver(); afficher(); },
     joueurs: () => aller('qui'),
     fermer() { ui.panneau = null; afficher(); },
@@ -223,7 +220,7 @@ const Appli = (() => {
     else { const p = etat.partie; if (p && p.points && jeux[p.jeu]) garderScores(jeux[p.jeu].scores(p), p.vueLe); etat.partie = null; }
     afficher();
     // Images des deux ambiances prêtes d'avance, pour que rien ne clignote.
-    [etat.ambiance, etat.ambiance === 'soiree' ? 'tranquille' : 'soiree'].forEach(a => ['scene', 'perso-1', 'perso-2', 'perso-3', 'perso-4'].forEach(n => { new Image().src = `images/${n}-${a}.webp`; }));
+    [etat.ambiance, etat.ambiance === 'soiree' ? 'tranquille' : 'soiree'].forEach(a => ['scene', 'perso-1', 'perso-2', 'perso-3', 'perso-4', 'jeu-intrus'].forEach(n => { new Image().src = `images/${n}-${a}.webp`; }));
     const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('horsligne');
     if ('serviceWorker' in navigator && !local) {
       // Nouvelle version reçue : on recharge tout seul, mais jamais pendant une partie ou une saisie.

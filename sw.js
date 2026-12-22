@@ -1,8 +1,8 @@
 // Copie complète de l'appli sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
 // Changer VERSION à chaque mise en ligne, sinon les téléphones gardent l'ancienne.
-const VERSION = 'jeux-potes-3';
+const VERSION = 'jeux-potes-4';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'intrus-regles.js', 'intrus-ecrans.js', 'paires-intrus.js', 'textes-intrus.js', 'regles-plus.js', 'manifest.webmanifest', 'police/outfit.woff2', 'icone-180.png', 'icone-192.png', 'icone-512.png',
-  ...['tranquille', 'soiree'].flatMap(a => ['scene', 'perso-1', 'perso-2', 'perso-3', 'perso-4'].map(n => `images/${n}-${a}.webp`))];
+  ...['tranquille', 'soiree'].flatMap(a => ['scene', 'perso-1', 'perso-2', 'perso-3', 'perso-4', 'jeu-intrus'].map(n => `images/${n}-${a}.webp`))];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });

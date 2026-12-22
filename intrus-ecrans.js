@@ -1,4 +1,4 @@
-// L'intrus (Le Mot d'à côté) : les écrans. Les règles et les points sont dans intrus-regles.js.
+// Le jeu « L'imposteur » (id « intrus » dans le code) : les écrans. Les règles et les points sont dans intrus-regles.js.
 'use strict';
 (() => {
   const R = IntrusRegles, { ui, outils } = Appli, { esc, nom, av, grand, bouton, lien, liste, grille } = outils;
@@ -10,14 +10,14 @@
   const reglagesGardes = () => ({ type: 'proche', manches: 4, mode: 'classique', regle: null, exclues: [], ...E().reglages.intrus });
   const garder = x => { E().reglages.intrus = { ...reglagesGardes(), ...x }; Appli.sauver(); Appli.afficher(); };
   // Pourquoi une règle est grisée, en clair. Vide si elle est jouable.
-  const raison = (id, n, nb) => (TEXTES_EN_ATTENTE.includes(id) ? 'Bientôt' : { un: '1 seul intrus', cinq: 'Dès 5 joueurs' }[R.blocage(id, { n, nb })] || '');
+  const raison = (id, n, nb) => (TEXTES_EN_ATTENTE.includes(id) ? 'Bientôt' : { un: '1 seul imposteur', cinq: 'Dès 5 joueurs' }[R.blocage(id, { n, nb })] || '');
   const jouables = (n, nb, exclues = []) => R.REGLES.filter(id => !raison(id, n, nb) && !exclues.includes(id));
   const paires = () => ({ ambiance: E().ambiance, osees: !!E().osees, vues: E().vues.intrus || {}, nulles: E().nulles.intrus || [] });
   function preparer() {
     const n = Appli.presents().length;
     if (!ui.nb || ui.nbPour !== n) { ui.nb = R.nbParDefaut(n); ui.nbPour = n; }
     const g = reglagesGardes();
-    return { n, nb: ui.nb, manches: g.manches, type: R.typesPermis(ui.nb).includes(g.type) ? g.type : 'proche', mode: g.mode, regle: g.regle, exclues: g.exclues };
+    return { n, nb: ui.nb, manches: g.manches, type: R.typesPermis(ui.nb).includes(g.type) ? g.type : 'proche', mode: g.mode === 'choisie' && !g.regle ? 'classique' : g.mode, regle: g.regle, exclues: g.exclues };
   }
   const nouvellePartie = () => Appli.lancerAvecScores(lancer);
   // Toutes les paires ont été jouées : on le dit avant de les remettre en jeu.
@@ -50,7 +50,7 @@
   }
   const vers = (p, ecran, sel = []) => { p.ecran = ecran; p.sel = sel; ui.mot = false; Appli.aller('jeu'); };
   const total = (p, id) => (p.scores[id] || 0) + ((p.manche.gains || {})[id] || 0);
-  const annonce = p => (p.manche.regle === 'moitie' ? 'Deux camps, pas d’intrus' : p.manche.regle === 'personne' ? 'Peut-être un intrus' : p.nb > 1 ? `${p.nb} intrus parmi vous` : '1 intrus parmi vous');
+  const annonce = p => (p.manche.regle === 'moitie' ? 'Deux camps, pas d’imposteur' : p.manche.regle === 'personne' ? 'Peut-être un imposteur' : p.nb > 1 ? `${p.nb} imposteurs parmi vous` : '1 imposteur parmi vous');
 
   // ---------- Morceaux ----------
   const haut = (titre, retour) => `<div class="haut">${retour ? lien('jeu-retour', '‹ Retour') : ''}<h2 style="flex:1">${titre}</h2>${lien('quitter', 'Quitter', 'discret')}</div>`;
@@ -74,9 +74,9 @@
   function secret(m, id) {
     if (!['complice', 'piste', 'mission'].includes(m.regle)) return '';
     const bloc = (t, d) => `<div class="role carte choisi"><strong>${t}</strong><span>${d}</span></div>`;
-    if (id !== m.agent) return `<div class="role carte"><strong>${m.roles[id] === 'sans' && m.regle === 'complice' ? 'Quelqu’un te protège' : 'Rien d’autre pour toi'}</strong><span>${m.roles[id] === 'sans' && m.regle === 'complice' ? 'Un complice sait que c’est toi.' : { complice: 'Quelqu’un connaît l’intrus et va le protéger.', piste: 'Quelqu’un va faire exprès d’avoir l’air louche.', mission: 'Fais attention à ce qu’on essaie de te faire dire.' }[m.regle]}</span></div>`;
-    if (m.regle === 'complice') { const x = R.intrusDe(m)[0]; return bloc('Tu es le complice', `L’intrus, c’est <b class="vif">${nom(x)}</b>. Protège-le sans te faire repérer.`); }
-    if (m.regle === 'piste') return bloc('Tu es la fausse piste', `Tu as le bon mot. Fais-toi accuser à la place ${p1(m) ? 'des intrus' : 'de l’intrus'}.`);
+    if (id !== m.agent) return `<div class="role carte"><strong>${m.roles[id] === 'sans' && m.regle === 'complice' ? 'Quelqu’un te protège' : 'Rien d’autre pour toi'}</strong><span>${m.roles[id] === 'sans' && m.regle === 'complice' ? 'Un complice sait que c’est toi.' : { complice: 'Quelqu’un connaît l’imposteur et va le protéger.', piste: 'Quelqu’un va faire exprès d’avoir l’air louche.', mission: 'Fais attention à ce qu’on essaie de te faire dire.' }[m.regle]}</span></div>`;
+    if (m.regle === 'complice') { const x = R.intrusDe(m)[0]; return bloc('Tu es le complice', `L’imposteur, c’est <b class="vif">${nom(x)}</b>. Protège-le sans te faire repérer.`); }
+    if (m.regle === 'piste') return bloc('Tu es la fausse piste', `Tu as le bon mot. Fais-toi accuser à la place ${p1(m) ? 'des imposteurs' : 'de l’imposteur'}.`);
     return bloc(`Fais dire « ${esc(m.motMission)} »`, 'À quelqu’un d’autre, pendant le débat, sans dire ce mot toi-même. Dès que c’est fait, annonce-le.');
   }
   const p1 = m => R.intrusDe(m).length > 1;
@@ -84,7 +84,7 @@
   function ecranPasse(id, sousTitre, dernier) {
     const m = E().partie.manche, mot = R.motDe(m, id);
     const carte = mot ? `<div class="secret carte"><span>Ton mot</span><strong style="${taille(mot, 46)}">${esc(mot)}</strong></div>`
-      : `<div class="secret carte"><span>Tu n’as pas de mot</span><strong style="font-size:34px">Tu es l’intrus</strong><span>Leur mot a un rapport avec : <b class="vif">${esc(m.theme)}</b></span></div>`;
+      : `<div class="secret carte"><span>Tu n’as pas de mot</span><strong style="font-size:34px">Tu es l’imposteur</strong><span>Leur mot a un rapport avec : <b class="vif">${esc(m.theme)}</b></span></div>`;
     return ecran(`${haut(sousTitre)}${`<h1 class="centre">Passe le téléphone<br>à ${nom(id)}</h1>`}${grand(id)}
       ${ui.mot ? carte + secret(m, id) : '<p class="centre">Vérifie que personne ne regarde.</p>'}
       ${ui.mot ? bouton('cacher', dernier) : bouton('voir', 'Voir mon mot')}`);
@@ -96,7 +96,7 @@
       ${tableau(m.joueurs)}${bouton('egalite', 'C’est fait')}`);
     const consigne = poing ? 'À trois, pointez quelqu’un, ou levez le poing pour dire « personne ». Puis touchez ce qui arrive en tête.' : n === 1 ? 'À trois, pointez quelqu’un. Puis touchez la personne la plus pointée.'
       : `À trois, pointez chacun une personne. Puis touchez les ${n} plus pointées. Égalité pour la dernière place : laissez-la vide.`;
-    return ecran(`${haut(final ? 'Vote final' : 'Premier vote', true)}${tete(final ? (n > 1 ? 'Qui sont les intrus ?' : 'Qui est l’intrus ?') : 'Qui vous semble louche ?', consigne)}
+    return ecran(`${haut(final ? 'Vote final' : 'Premier vote', true)}${tete(final ? (n > 1 ? 'Qui sont les imposteurs ?' : 'Qui est l’imposteur ?') : 'Qui vous semble louche ?', consigne)}
       ${grille(p.manche.joueurs, p.sel, 'pointer')}${poing ? `<button class="pill ${p.sel.includes(R.PERSONNE) ? 'pris' : ''}" aria-pressed="${p.sel.includes(R.PERSONNE)}" data-a="pointer" data-v="${R.PERSONNE}">Personne, les poings en tête</button>` : ''}
       <div class="boutons">${bouton('ok-vote', k ? `Valider ${p.sel[0] === R.PERSONNE ? '« personne »' : liste(p.sel)}` : 'Touchez la personne en tête', { off: !k })}${bouton('egalite', 'Égalité en tête', { second: 1 })}</div>`);
   }
@@ -108,9 +108,9 @@
       return ecran(`${haut(rang, true)}${tete(`Qui avait ${poing ? 'levé le poing' : 'pointé son camp'} ${quand} ?`, rien ? 'Touche au moins une personne : les poings étaient en tête.' : poing ? 'Touche tous ceux qui avaient dit « personne ».' : `${['groupe', 'autre'].map(c => `${esc(R.motDe(m, R.campDe(m, c)[0]))} : ${liste(R.campDe(m, c))}.`).join(' ')}`)}
         ${grille(m.joueurs, p.sel, 'trouveur')}${bouton('ok-question', k ? `Suite · ${k} personne${s(k)}` : poing ? 'Personne ne l’avait levé' : 'Personne n’avait trouvé', { off: rien })}`);
     }
-    // Un seul intrus, en tête du vote : quelqu'un l'a forcément pointé.
+    // Un seul imposteur, en tête du vote : quelqu'un l'a forcément pointé.
     const manque = !k && intrus.length === 1 && v.enTete.includes(intrus[0]);
-    const trois = intrus.length > 2, qui = trois ? 'un intrus' : intrus.map(nom).join(' ou ');
+    const trois = intrus.length > 2, qui = trois ? 'un imposteur' : intrus.map(nom).join(' ou ');
     return ecran(`${haut(rang, true)}${tete(`Qui avait pointé ${qui} ${quand} ?`, manque ? 'Touche au moins une personne : c’était le plus pointé.' : `${trois ? liste(intrus) + '. ' : ''}Touche tous ceux qui avaient trouvé.`)}
       ${grille(R.chercheurs(m), p.sel, 'trouveur')}
       ${bouton('ok-question', k ? `Suite · ${k} personne${s(k)}` : 'Personne n’avait trouvé', { off: manque })}`);
@@ -137,7 +137,7 @@
     },
     tour1(p) {
       return ecran(`${haut(`Manche ${p.numero} sur ${p.manches} · Tour 1`)}${tete(`Un indice chacun,<br>${nom(p.manche.premier)} commence`)}
-        ${grand(p.manche.premier)}<p>${p.manche.regle ? REGLES_PLUS[p.manche.regle].tour1 : 'Un mot ou une phrase courte. Assez clair pour ceux qui ont ton mot, pas trop pour l’intrus.'}</p>
+        ${grand(p.manche.premier)}<p>${p.manche.regle ? REGLES_PLUS[p.manche.regle].tour1 : 'Un mot ou une phrase courte. Assez clair pour ceux qui ont ton mot, pas trop pour l’imposteur.'}</p>
         ${file(R.ordreDepuis(p.manche.joueurs, p.manche.premier))}
         <div class="haut"><span class="vif">${annonce(p)}</span>${lien('oubli', 'Revoir mon mot', 'discret')}</div>${bouton('vote1', 'Passer au premier vote')}`);
     },
@@ -171,10 +171,10 @@
     vote2: p => ecranVote(p, true),
     devine(p) {
       const d = R.peuventDeviner(p.manche), un = d.length === 1;
-      if (un) return ecran(`${haut('Dernière chance')}${tete(`${nom(d[0])}, quel était leur mot ?`, 'Tu étais l’intrus sans mot. Un seul essai, à voix haute.')}${grand(d[0], 'anneau')}
+      if (un) return ecran(`${haut('Dernière chance')}${tete(`${nom(d[0])}, quel était leur mot ?`, 'Tu étais l’imposteur sans mot. Un seul essai, à voix haute.')}${grand(d[0], 'anneau')}
         <div class="secret carte"><span>Un rapport avec</span><strong style="font-size:30px">${esc(p.manche.theme)}</strong></div>
         <div class="boutons">${bouton('trouve', 'C’est trouvé')}${bouton('rate', 'C’est raté', { second: 1 })}</div>`, 'revele');
-      return ecran(`${haut('Dernière chance')}${tete(`${liste(d)}, quel était leur mot ?`, 'Vous étiez les intrus sans mot. À trois, dites-le en même temps. Puis touchez ceux qui ont trouvé.')}
+      return ecran(`${haut('Dernière chance')}${tete(`${liste(d)}, quel était leur mot ?`, 'Vous étiez les imposteurs sans mot. À trois, dites-le en même temps. Puis touchez ceux qui ont trouvé.')}
         ${grille(d, p.sel, 'trouveur')}${bouton('ok-devine', p.sel.length ? `Valider ${liste(p.sel)}` : 'Personne n’a trouvé')}`);
     },
     revele(p) {
@@ -184,9 +184,9 @@
       if (!intrus.length) return ecran(`${haut('Révélation')}${tete('Il n’y avait<br>personne !', m.votes.final.enTete.includes(R.PERSONNE) ? 'Bien vu, vous aviez tous le même mot.' : 'Vous vous êtes méfiés pour rien : vous aviez tous le même mot.')}${tableau(m.joueurs)}
         <div class="secret carte choisi"><span>Votre mot à tous</span><strong style="${taille(m.motGroupe, 40)}">${esc(m.motGroupe)}</strong></div>${lienNulle(m)}${finDeManche(p)}`, 'revele');
       const mot = (t, x, on) => `<div class="secret carte ${on ? 'choisi' : ''}"><span>${t}</span><strong style="${un ? tailleDuo(x) : taille(x, 32)}">${esc(x)}</strong></div>`;
-      const corps = un ? `${grand(id)}<div class="mots">${mot('Le groupe', m.motGroupe)}${mot('L’intrus', R.motDe(m, id) || 'Aucun mot', 1)}</div><p class="centre">${nom(id)} ${sortie(m, id)}${devinette(m, id)}.</p>`
+      const corps = un ? `${grand(id)}<div class="mots">${mot('Le groupe', m.motGroupe)}${mot('L’imposteur', R.motDe(m, id) || 'Aucun mot', 1)}</div><p class="centre">${nom(id)} ${sortie(m, id)}${devinette(m, id)}.</p>`
         : `${portraits(intrus, i => `<span class="vif">${esc(R.motDe(m, i) || 'Aucun mot')}</span><small>${(t => t[0].toUpperCase() + t.slice(1))(sortie(m, i) + devinette(m, i))}</small>`)}${mot('Le mot du groupe', m.motGroupe)}`;
-      return ecran(`${haut('Révélation')}${tete(un ? `L’intrus,<br>c’était ${nom(id)} !` : `Les intrus,<br>c’étaient ${liste(intrus)} !`)}${corps}${roleRevele(m)}${lienNulle(m)}${finDeManche(p)}`, 'revele');
+      return ecran(`${haut('Révélation')}${tete(un ? `L’imposteur,<br>c’était ${nom(id)} !` : `Les imposteurs,<br>c’étaient ${liste(intrus)} !`)}${corps}${roleRevele(m)}${lienNulle(m)}${finDeManche(p)}`, 'revele');
     },
     q1: p => ecranQuestion(p, 'premier'),
     q2: p => ecranQuestion(p, 'final'),
@@ -212,11 +212,14 @@
   const actions = {
     // Réglages
     nb(v) { ui.nb = Number(v); Appli.afficher(); },
-    type: v => garder({ type: v }),
+    type(v) { ui.panneau = null; garder({ type: v }); },
     manches: v => garder({ manches: Number(v) }),
-    mode(v) { ui.panneau = v === 'choisie' ? 'regles' : null; garder({ mode: v }); },
+    mode(v) { ui.panneau = v === 'surprise' ? 'regles' : null; garder({ mode: v }); },
+    aide() { ui.panneau = 'aide'; Appli.afficher(); },
+    types() { ui.panneau = 'types'; Appli.afficher(); },
+    osees() { E().osees = !E().osees; Appli.sauver(); Appli.afficher(); },
     regles() { ui.panneau = 'regles'; Appli.afficher(); },
-    'choix-regle'(v) { ui.panneau = null; garder({ regle: v }); },
+    'choix-regle'(v) { ui.panneau = null; garder({ mode: 'choisie', regle: v }); },
     exclure(v) { const l = reglagesGardes().exclues; garder({ exclues: l.includes(v) ? l.filter(x => x !== v) : l.concat(v) }); },
     'remettre-paires'() { ui.panneau = null; E().vues.intrus = R.recommencer(E().vues.intrus || {}); ui.apresPaires(); },
     distribuer: nouvellePartie,
@@ -296,39 +299,47 @@
   }
 
   Appli.jeu({
-    id: 'intrus', nom: 'Le Mot d’à côté', min: 4, max: 10, duree: '15 min',
-    phrase: 'Vous avez tous le même mot, sauf un. Trouvez l’intrus avant qu’il ne vous échappe.',
+    id: 'intrus', nom: 'L’imposteur', min: 4, max: 10, duree: '15 min',
+    phrase: 'Vous avez tous le même mot, sauf un. Trouvez l’imposteur avant qu’il ne vous échappe.',
+    // Une ligne par réglage. Les choix longs s'ouvrent dans un panneau, les règles du jeu sont derrière le « ? ».
     reglages() {
-      const r = preparer(), max = R.nbMax(r.n), pill = (a, v, t, on, off) => `<button class="pill ${on ? 'pris' : ''}" aria-pressed="${!!on}" data-a="${a}" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`;
-      const nbs = [1, 2].concat(max > 2 ? 3 : []), types = R.typesPermis(r.nb), pl = r.nb > 1;
-      const sauf = { proche: pl ? 'les intrus, qui ont un mot proche et ne le savent pas' : 'l’intrus, qui a un mot proche et ne le sait pas', sans: pl ? 'les intrus, qui n’en ont pas et doivent bluffer' : 'l’intrus, qui n’en a pas et doit bluffer', melange: 'les intrus : mot proche pour l’un, aucun mot pour l’autre', surprise: 'les intrus. Mot proche ou aucun mot, mystère' }[r.type];
+      const r = preparer(), max = R.nbMax(r.n), num = (a, v, on, off) => `<button class="num ${on ? 'pris' : ''}" aria-pressed="${!!on}" data-a="${a}" data-v="${v}" ${off ? 'disabled' : ''}>${v}</button>`;
       const choisie = r.mode === 'choisie' && r.regle, bloquee = choisie && raison(r.regle, r.n, r.nb), possibles = jouables(r.n, r.nb, r.exclues), tout = jouables(r.n, r.nb).length;
-      const moitie = choisie === 'moitie', sansType = moitie || choisie === 'personne', c = R.compterPaires(PAIRES_INTRUS, paires());
-      const off = r.mode === 'choisie' ? !choisie || bloquee : r.mode === 'surprise' && !possibles.length;
-      // La base du jeu en trois cartes, ou en une seule quand il y a déjà beaucoup de réglages à l'écran.
-      const qui = moitie ? 'Une moitié a un mot, l’autre moitié a un mot proche.' : `Tout le monde a le même, sauf ${sauf}.`;
-      const base = r.mode !== 'classique' && !sansType ? etape(0, 'Un mot en secret', `${qui} Un indice, un vote, encore un indice, vote final.`)
-        : etape(1, 'Un mot en secret', qui) + etape(2, 'Deux tours, deux votes', 'Un indice chacun, on vote, encore un indice, vote final.')
-        + (E().points ? etape(3, 'Des points', moitie ? 'On marque en pointant quelqu’un de son camp.' : 'Trouver l’intrus tôt rapporte plus. L’intrus marque s’il s’en sort.') : etape(3, 'La révélation', moitie ? 'On découvre les deux camps à la fin.' : 'On découvre l’intrus et les deux mots à la fin.'));
-      const detail = (titre, texte, alerte) => `<button class="option detail carte" data-a="regles"><span><strong>${titre}</strong><small class="${alerte ? 'vif' : ''}">${texte}</small></span><span class="vif">${choisie || r.mode === 'surprise' ? 'Changer' : 'Choisir'}</span></button>`;
-      return ecran(`<div class="haut">${lien('retour', '‹ Retour')}<h2>${r.n} joueurs</h2></div>${tete('Le Mot d’à côté')}
-        <div class="regles plein">${base}</div>
-        <div class="choix"><h2>Une règle en plus ?</h2><div class="pills">${[['classique', 'Classique'], ['choisie', 'Au choix'], ['surprise', 'Surprise']].map(([v, t]) => pill('mode', v, t, v === r.mode)).join('')}</div>
-        ${r.mode === 'choisie' ? (choisie ? detail(REGLES_PLUS[r.regle].nom, bloquee ? `Pas possible ici : ${bloquee.toLowerCase()}` : REGLES_PLUS[r.regle].phrase, bloquee) : detail('Aucune règle choisie', 'Touche pour voir la liste')) : r.mode === 'surprise' ? detail(possibles.length ? 'Une règle au hasard par manche' : 'Aucune règle cochée', `${possibles.length} sur ${tout} peuvent sortir`, !possibles.length) : ''}</div>
-        ${moitie ? '' : `<div class="choix"><h2>Combien d’intrus ?</h2><div class="pills">${nbs.map(n => pill('nb', n, n > max ? `${n}, dès 7 joueurs` : `${n} intrus`, n === r.nb, n > max)).join('')}</div></div>
-        `}${sansType ? '' : `<div class="choix"><h2>${pl ? 'Les intrus reçoivent' : 'L’intrus reçoit'}</h2><div class="pills ${types.length > 2 ? 'quatre' : ''}">${types.map(t => pill('type', t, NOMS_TYPES[t], t === r.type)).join('')}</div></div>`}
-        <div class="choix"><h2>Nombre de manches</h2><div class="pills">${[2, 3, 4, 5].map(n => pill('manches', n, n, n === r.manches)).join('')}</div></div>
-        <p class="centre">${c.reste ? `${c.reste === c.total ? c.total : `${c.reste} sur ${c.total}`} paires de mots jamais jouées` : `Vous avez joué les ${c.total} paires de mots`}</p>
-        ${bouton('distribuer', off ? (r.mode === 'surprise' ? 'Coche au moins une règle' : 'Choisis une règle possible') : 'Distribuer les mots', { off })}`);
+      const moitie = choisie === 'moitie', sansType = moitie || choisie === 'personne', vide = r.mode === 'surprise' && !possibles.length, off = bloquee || vide;
+      const ligne = (titre, sous, droite, attr = '', alerte) => `<${attr ? 'button' : 'div'} class="param carte" ${attr}><span><strong>${titre}</strong>${sous ? `<small class="${alerte ? 'vif' : ''}">${sous}</small>` : ''}</span>${droite}</${attr ? 'button' : 'div'}>`;
+      const valeur = x => `<span class="valeur">${x}<i>›</i></span>`;
+      return ecran(`<div class="haut">${lien('retour', '‹ Retour')}<h2>${r.n} joueurs</h2></div>
+        <div class="titre-jeu"><h1>L’imposteur</h1><button class="aide" data-a="aide" aria-label="Les règles du jeu">?</button></div>
+        <div class="miniature m-intrus plein"></div>
+        <div class="params">
+        ${ligne('Règle en plus', choisie ? (bloquee ? `Pas possible ici : ${bloquee.toLowerCase()}` : REGLES_PLUS[r.regle].phrase) : r.mode === 'surprise' ? (vide ? 'Aucune règle cochée' : `Une au hasard par manche, ${possibles.length} sur ${tout} peuvent sortir`) : '', valeur(choisie ? REGLES_PLUS[r.regle].nom : r.mode === 'surprise' ? 'Surprise' : 'Aucune'), 'data-a="regles"', off)}
+        ${moitie ? '' : ligne('Imposteurs', max < 2 ? '2 possibles dès 7 joueurs' : '', `<span class="nums">${(max > 2 ? [1, 2, 3] : [1, 2]).map(n => num('nb', n, n === r.nb, n > max)).join('')}</span>`)}
+        ${sansType ? '' : ligne(r.nb > 1 ? 'Les imposteurs reçoivent' : 'L’imposteur reçoit', '', valeur(NOMS_TYPES[r.type]), 'data-a="types"')}
+        ${ligne('Manches', '', `<span class="nums">${[2, 3, 4, 5].map(n => num('manches', n, n === r.manches)).join('')}</span>`)}
+        ${E().ambiance === 'soiree' ? ligne('Paires osées', 'Des mots de sexe, entre adultes', '<span class="inter"></span>', `role="switch" aria-checked="${!!E().osees}" data-a="osees"`) : ''}
+        </div>
+        ${bouton('distribuer', off ? (vide ? 'Coche au moins une règle' : 'Choisis une règle possible') : 'Distribuer les mots', { off })}`);
     },
     ecran: p => (ui.revoir ? ecranPasse(ui.revoir, 'Revoir mon mot', 'Cacher et reprendre') : ecrans[p.ecran](p)),
     cle: p => p.numero + p.ecran + p.rang + (ui.revoir || ''),
     panneaux: {
       regles() {
         const r = preparer(), surprise = r.mode === 'surprise';
-        return `<h1>${surprise ? 'Lesquelles peuvent sortir ?' : 'Quelle règle en plus ?'}</h1><div class="liste-regles">${R.REGLES.map(id => {
-          const x = REGLES_PLUS[id], non = raison(id, r.n, r.nb), on = !non && (surprise ? !r.exclues.includes(id) : r.regle === id);
+        return `<h1>Une règle en plus ?</h1><div class="pills">${[['classique', 'Aucune'], ['surprise', 'Surprise']].map(([v, t]) => `<button class="pill ${v === r.mode ? 'pris' : ''}" aria-pressed="${v === r.mode}" data-a="mode" data-v="${v}">${t}</button>`).join('')}</div><h2>${surprise ? 'Celles qui peuvent sortir :' : 'Ou toujours la même :'}</h2><div class="liste-regles">${R.REGLES.map(id => {
+          const x = REGLES_PLUS[id], non = raison(id, r.n, r.nb), on = !non && (surprise ? !r.exclues.includes(id) : r.mode === 'choisie' && r.regle === id);
           return `<button class="option carte ${on && !surprise ? 'choisi' : ''}" ${surprise ? `role="switch" aria-checked="${on}"` : `aria-pressed="${on}"`} data-a="${surprise ? 'exclure' : 'choix-regle'}" data-v="${id}" ${non ? 'disabled' : ''}><span><strong>${x.nom}</strong><small>${x.phrase}</small></span>${non ? `<em>${non}</em>` : surprise ? '<span class="inter"></span>' : ''}</button>`; }).join('')}</div>${bouton('fermer', surprise ? 'Valider' : 'Fermer', { second: !surprise })}`;
+      },
+      // Les règles du jeu, adaptées aux réglages en cours, et le compte des paires.
+      aide() {
+        const r = preparer(), pl = r.nb > 1, choisie = r.mode === 'choisie' && !raison(r.regle, r.n, r.nb) && r.regle, moitie = choisie === 'moitie', c = R.compterPaires(PAIRES_INTRUS, paires());
+        const sauf = { proche: pl ? 'les imposteurs, qui ont un mot proche et ne le savent pas' : 'l’imposteur, qui a un mot proche et ne le sait pas', sans: pl ? 'les imposteurs, qui n’en ont pas et doivent bluffer' : 'l’imposteur, qui n’en a pas et doit bluffer', melange: 'les imposteurs : mot proche ou aucun mot', surprise: 'les imposteurs. Mot proche ou aucun mot, mystère' }[choisie === 'personne' ? 'proche' : r.type];
+        return `<h1>Comment on joue</h1><div class="regles">${etape(1, 'Un mot en secret', moitie ? 'Une moitié a un mot, l’autre moitié a un mot proche.' : `Tout le monde a le même, sauf ${sauf}.`)}${etape(2, 'Deux tours, deux votes', 'Un indice chacun, on vote, encore un indice, vote final.')}${E().points ? etape(3, 'Des points', moitie ? 'On marque en pointant quelqu’un de son camp.' : 'Trouver l’imposteur tôt rapporte plus. L’imposteur marque s’il s’en sort.') : etape(3, 'La révélation', moitie ? 'On découvre les deux camps à la fin.' : 'On découvre l’imposteur et les deux mots à la fin.')}</div>
+        ${r.mode === 'classique' ? '' : `<p class="centre">${choisie ? `Règle en plus : ${REGLES_PLUS[choisie].nom}. Elle est expliquée avant les mots.` : 'La règle surprise est expliquée avant les mots.'}</p>`}
+        <p class="centre">${c.reste ? `${c.reste === c.total ? c.total : `${c.reste} sur ${c.total}`} paires de mots jamais jouées` : `Vous avez joué les ${c.total} paires de mots`}</p>${bouton('fermer', 'Compris')}`;
+      },
+      types() {
+        const r = preparer(), pl = r.nb > 1, d = { proche: pl ? 'Ils ne savent pas que c’est eux' : 'Il ne sait pas que c’est lui', sans: pl ? 'Ils le savent et doivent bluffer' : 'Il le sait et doit bluffer', melange: 'Un mot proche ou aucun mot, selon l’imposteur', surprise: 'Personne ne sait à l’avance' };
+        return `<h1>${pl ? 'Les imposteurs reçoivent…' : 'L’imposteur reçoit…'}</h1><div class="liste-regles">${R.typesPermis(r.nb).map(x => `<button class="option carte ${x === r.type ? 'choisi' : ''}" aria-pressed="${x === r.type}" data-a="type" data-v="${x}"><span><strong>${NOMS_TYPES[x]}</strong><small>${d[x]}</small></span></button>`).join('')}</div>${bouton('fermer', 'Fermer', { second: 1 })}`;
       },
       epuise: () => { const n = R.compterPaires(PAIRES_INTRUS, paires()).total; return `<h1>Vous avez tout joué !</h1><p>Les ${n} paires de mots sont passées. On peut les remettre en jeu : celles de vos dernières parties attendront encore un peu.</p>${bouton('remettre-paires', 'Remettre les paires en jeu')}${bouton('fermer', 'Pas maintenant', { second: 1 })}`; },
       mission: () => `<h1>C’est toi qui as la mission ?</h1><p>Ton mot secret va s’afficher devant tout le monde, pour que le groupe confirme. Personne d’autre ne doit appuyer.</p>${bouton('mission-voir', 'Oui, montrer mon mot')}${bouton('fermer', 'Non, retour au débat', { second: 1 })}`,
