@@ -149,7 +149,7 @@ const Appli = (() => {
     const ancien = $('app').firstElementChild, haut = ancien && cle === derniere ? ancien.scrollTop : 0;
     $('app').innerHTML = html;
     if (cle !== derniere) { $('app').firstElementChild.classList.add('entre'); verrou = Date.now() + 350; } // évite qu'un double appui saute un écran ou montre le mot du suivant
-    else $('app').firstElementChild.scrollTop = haut;
+    else { const e = $('app').firstElementChild; e.classList.remove('revele'); e.scrollTop = haut; } // même écran redessiné : l'effet d'apparition ne se rejoue pas
     derniere = cle;
     const p = $('panneau');
     p.className = ui.panneau ? 'ouvert' : '';
