@@ -1,8 +1,8 @@
 /* Style « La Veillée ». */
 @font-face { font-family: Outfit; src: url(police/outfit.woff2) format('woff2'); font-weight: 400 700; font-display: block; }
 
-.tranquille { --fond: #14213D; --carte: #1B2E4F; --texte: #FBF3E4; --discret: #B7C3DB; --accent: #F5A152; --sur: #1A1408; --ciel: #29365e; }
-.soiree { --fond: #1E0722; --carte: #2D0D32; --texte: #FFF4EC; --discret: #D6B8D8; --accent: #FF6B7A; --sur: #23060D; --ciel: #310532; }
+.tranquille { --fond: #14213D; --carte: #1B2E4F; --texte: #FBF3E4; --discret: #B7C3DB; --accent: #F5A152; --sur: #1A1408; --ciel: #29365e; --e0: #F5A152; --e1: #7CC4EC; }
+.soiree { --fond: #1E0722; --carte: #2D0D32; --texte: #FFF4EC; --discret: #D6B8D8; --accent: #FF6B7A; --sur: #23060D; --ciel: #310532; --e0: #FF6B7A; --e1: #63D6CB; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -92,6 +92,8 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 .vitrine strong { font-size: clamp(20px, 6.2vw, 24px); font-weight: 600; line-height: 1.1; } .vitrine .infos { font-size: 13px; color: var(--accent); } .vitrine .phrase { font-size: 14px; line-height: 1.35; color: var(--discret); }
 .vitrine:active { transform: scale(.98); }
 @media (max-height: 700px) { .vitrine .texte { gap: 3px; padding: 6px 12px; } .vitrine .phrase { font-size: 13px; line-height: 1.25; } }
+.accueil:has(.vitrine:nth-child(3)) .scene { height: min(75vw, 34vh, 360px); }
+@media (max-height: 760px) { .accueil:has(.vitrine:nth-child(3)) { gap: 10px; } .accueil:has(.vitrine:nth-child(3)) .scene { height: min(66vw, 31vh); padding-top: calc(env(safe-area-inset-top) + 14px); } .accueil:has(.vitrine:nth-child(3)) .scene h1 { font-size: 25px; } .accueil:has(.vitrine:nth-child(3)) .scene br { display: none; } .accueil:has(.vitrine:nth-child(3)) .phrase { font-size: 13px; line-height: 1.25; } .accueil:has(.vitrine:nth-child(3)) .texte { gap: 3px; padding: 6px 12px; } }
 @media (max-height: 600px) { .vitrine .phrase { display: none; } .tete p { font-size: 14px; } }
 .foule { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px 0; min-height: 0; overflow: hidden; }
 .foule > div { display: flex; justify-content: center; width: 100%; }
@@ -142,12 +144,34 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 
 .mots.doigts .secret { padding: 12px 10px; } .doigts b { font-size: 34px; line-height: 1; color: var(--accent); font-weight: 600; } .doigts span { color: var(--texte); font-weight: 600; text-wrap: balance; }
 
+/* La rafale : deux équipes, deux couleurs */
+.e0 { color: var(--e0); } .e1 { color: var(--e1); } .bord-e0 { border-color: var(--e0); } .bord-e1 { border-color: var(--e1); }
+.chiffre.fond-e0 { background: var(--e0); } .chiffre.fond-e1 { background: var(--e1); } .anneau-e0 > .av { outline-color: var(--e0); } .anneau-e1 > .av { outline-color: var(--e1); }
+.nom-equipe { font-weight: 600; } h1 .nom-equipe { white-space: nowrap; } .centre > .nom-equipe { font-size: 18px; }
+.equipes { display: flex; flex-direction: column; gap: 10px; flex: 1 0 auto !important; min-height: 0; }
+.equipes > .carte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 10px; padding: 12px 10px; } .equipes .nom-equipe { font-size: 22px; line-height: 1.1; }
+.membres { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 4px; width: 100%; } .membres button { width: 31%; max-width: 104px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; } .membres button:active { transform: scale(.94); }
+.membres .av { width: min(104px, 13vh, 100%); } .membres.quatre button { width: 24%; } .membres.moyen .av { width: min(74px, 9vh, 100%); } .membres.serre button { width: 23%; font-size: 13px; } .membres.serre .av { width: min(60px, 8vh, 100%); } .membres span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .duel .carte { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; min-width: 0; } .duel b { font-size: 40px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.duel .tetes, .final .tetes { justify-content: center; } .duel .tetes .av { width: 30px; } 
+.temps { display: flex; align-items: center; gap: 14px; } #chrono:not(.rond) { font-size: 52px; font-weight: 700; line-height: 1.25; min-width: 64px; font-variant-numeric: tabular-nums; } .temps.presse #chrono { color: var(--accent); }
+.jauge { flex: 1; height: 12px; border-radius: 999px; background: var(--carte); overflow: hidden; } .jauge i { display: block; height: 100%; border-radius: 999px; background: var(--texte); transform-origin: left; } .presse .jauge i { background: var(--accent); }
+.score-tour { font-size: 30px; font-weight: 600; line-height: 1; text-align: center; min-width: 48px; } .score-tour small { display: block; font-size: 13px; font-weight: 400; color: var(--discret); margin-top: 3px; }
+.mot { container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 14px; } .mot span { font-size: 15px; color: var(--discret); } .mot strong { font-weight: 600; line-height: 1.1; text-wrap: balance; }
+.deux-boutons { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; } .deux-boutons .bouton { min-height: clamp(84px, 16vh, 130px); border-radius: 28px; font-size: 24px; } .deux-boutons .second { font-size: 18px; padding: 6px; }
+.trouves { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 14px 10px; flex: 1 0 auto !important; min-height: 110px; } .trouves > span { padding: 7px 14px; border-radius: 999px; background: var(--fond); font-size: 16px; font-weight: 600; } .trouves small { font-size: 13px; font-weight: 400; margin-left: 8px; } .trouves p { align-self: center; } .trouves.beaucoup { gap: 5px; } .trouves.beaucoup > span { font-size: 14px; padding: 4px 10px; }
+.final { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .final .carte { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 6px; padding: 12px 8px; min-width: 0; } .final .nom-equipe { font-size: 20px; } .final b { font-size: clamp(56px, 20vw, 84px); font-weight: 700; line-height: 1; } .final small { font-size: 15px; color: var(--discret); }
+.meilleur { display: flex; align-items: center; gap: 14px; padding: 10px 14px; } .meilleur .av { width: 52px; } .meilleur strong { display: block; font-size: 17px; font-weight: 600; } .meilleur small { font-size: 13px; color: var(--discret); }
+.option .gris { font-size: 14px; color: var(--discret); }
+@media (max-height: 700px) { .duel b { font-size: 30px; } .duel .carte { padding: 7px 8px; } .equipes > .carte { padding: 8px; gap: 6px; } .equipes .nom-equipe { font-size: 18px; } .trouves { padding: 8px; gap: 6px; min-height: 90px; } .trouves > span { font-size: 14px; padding: 5px 11px; } #chrono:not(.rond) { font-size: 42px; } .meilleur { padding: 6px 12px; } .meilleur .av { width: 42px; } .final b { font-size: 52px; } }
+
 /* Réglages d'un jeu : le titre, son image, puis une ligne par réglage */
 .titre-jeu { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .aide { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font-size: 20px; font-weight: 700; text-align: center; }
 .miniature { border-radius: 20px; background: var(--ciel) center / cover no-repeat; min-height: 90px; }
 .tranquille .m-intrus { background-image: url(images/jeu-intrus-tranquille.webp); } .soiree .m-intrus { background-image: url(images/jeu-intrus-soiree.webp); }
 .tranquille .m-note { background-image: url(images/jeu-note-tranquille.webp); } .soiree .m-note { background-image: url(images/jeu-note-soiree.webp); }
+.tranquille .m-rafale { background-image: url(images/jeu-rafale-tranquille.webp); } .soiree .m-rafale { background-image: url(images/jeu-rafale-soiree.webp); }
 .ecran > .miniature { flex: 0 1 auto !important; aspect-ratio: 3 / 2; } /* jamais rognée sur les côtés : ce sont les lignes qui prennent la place en trop */
 .params { display: grid; grid-auto-rows: 1fr; gap: 8px; flex: 1 0 auto !important; }
 .param { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 6px 8px 6px 16px; width: 100%; }
