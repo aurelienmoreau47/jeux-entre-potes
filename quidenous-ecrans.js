@@ -79,13 +79,9 @@
       return ecran(`${haut(titreManche(p), true)}${tete('En secret : qui sera<br>le plus désigné ?', 'Cache l’écran. Tu peux parier sur toi.')}${rappel(m)}
         ${grille(m.joueurs, x ? [x] : [], 'parier')}${bouton('ok-pari', !x ? 'Touche une personne' : x === m.meneur ? 'Je parie sur moi' : `Je parie sur ${nom(x)}`, { off: !x })}`, 'au-choix');
     },
-    signal(p) {
-      const m = p.manche;
-      return ecran(`${haut(titreManche(p), true)}${tete(`${nom(m.meneur)}, compte<br>jusqu’à trois`, 'À trois, tous les autres pointent quelqu’un en même temps. Gardez le doigt tendu.')}${enGrand(m)}${bouton('pointe', 'C’est pointé')}`);
-    },
     designe(p) {
       const m = p.manche, d = m.designes;
-      return ecran(`${haut(titreManche(p))}${tete('Qui a le plus<br>de doigts ?', 'Égalité ? Touche tous ceux qui sont à égalité.')}
+      return ecran(`${haut(titreManche(p))}${tete(`${nom(m.meneur)}, compte<br>jusqu’à trois`, 'Les autres pointent tous en même temps. Touche qui a le plus de doigts, ou plusieurs si égalité.')}
         ${grille(m.joueurs, d, 'designer')}${bouton('ok-designe', !d.length ? 'Touche une personne' : d.length === 1 ? `C’est ${nom(d[0])}` : d.length === 2 ? `Égalité : ${liste(d)}` : `Égalité à ${d.length}`, { off: !d.length })}`, 'au-choix');
     },
     revele(p) {
@@ -117,9 +113,8 @@
       const p = E().partie, m = p.manche;
       m.paris = { [m.meneur]: ui.pari };
       (E().vues[ID] = E().vues[ID] || {})[m.question] = Date.now();
-      vers(p, 'signal');
+      ui.pari = null; vers(p, 'designe');
     },
-    pointe() { ui.pari = null; vers(E().partie, 'designe'); },
     designer(id) { const m = E().partie.manche; m.designes = basculer(m.designes, id); Appli.sauver(); Appli.afficher(); },
     'ok-designe'() { const p = E().partie; p.manche.gains = R.calculerPoints(p.manche); vers(p, 'revele'); },
     nulle() {
@@ -134,10 +129,9 @@
     accueil() { E().partie = null; Appli.aller('accueil'); },
     'jeu-retour': () => retour(E().partie),
   };
-  // Un pas en arrière. Une fois les doigts pointés, on ne peut plus revenir au pari : il serait trop facile de le changer.
+  // Un pas en arrière. Une fois le pari validé, on ne peut plus y revenir : il serait trop facile de le changer après avoir vu les doigts.
   function retour(p) {
     if (p.ecran === 'pari') vers(p, 'question');
-    else if (p.ecran === 'signal') { ui.pari = p.manche.paris[p.manche.meneur]; vers(p, 'pari'); }
     else if (p.ecran === 'revele') { p.manche.gains = null; vers(p, 'designe'); }
     else return false;
     return true;
@@ -157,7 +151,8 @@
         </div>
         ${bouton('distribuer', 'C’est parti')}`);
     },
-    ecran: p => ecrans[p.ecran](p),
+    // « signal » : écran supprimé le 23/12/2026, une partie coupée à cet endroit reprend au vote.
+    ecran: p => ecrans[p.ecran === 'signal' ? 'designe' : p.ecran](p),
     cle: p => `${p.numero}${p.ecran}${p.ecran === 'question' ? p.change || 0 : ''}`,
     panneaux: {
       aide() {
