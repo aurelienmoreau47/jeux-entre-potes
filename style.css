@@ -20,6 +20,8 @@ p { font-size: 15px; line-height: 1.4; color: var(--discret); text-wrap: pretty;
 /* --h : la hauteur vraiment visible. Appli installée sur Android : 100dvh y est trop grand d'une cinquantaine de points (bug de Chrome), 100svh est juste. app.js vérifie. */
 :root { --h: 100vh; }
 @supports (height: 100dvh) { :root { --h: 100dvh; } @media (display-mode: standalone) { :root { --h: 100svh; } } }
+/* iPhone, appli installée : c'est l'inverse, dvh et svh oublient la barre d'état (défaut d'iOS, WebKit 313800) et laissent une bande vide en bas. Seul 100vh est juste. */
+@supports (-webkit-touch-callout: none) { @media (display-mode: standalone), (display-mode: fullscreen) { :root { --h: 100vh; } html, body { height: 100vh; } } }
 #app { height: var(--h); max-width: 520px; margin: 0 auto; }
 .ecran { height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); }
 .ecran > * { flex: none; }
