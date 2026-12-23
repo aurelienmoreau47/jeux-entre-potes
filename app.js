@@ -261,7 +261,7 @@ const Appli = (() => {
     else { const p = etat.partie; if (p && p.points && jeux[p.jeu]) garderScores(jeux[p.jeu].scores(p), p.vueLe); etat.partie = null; }
     afficher();
     // Images des deux ambiances prêtes d'avance, pour que rien ne clignote.
-    [etat.ambiance, etat.ambiance === 'soiree' ? 'tranquille' : 'soiree'].forEach(a => ['scene', 'perso-1', 'perso-2', 'perso-3', 'perso-4', 'jeu-intrus', 'jeu-note', 'jeu-rafale'].forEach(n => { new Image().src = `images/${n}-${a}.webp`; }));
+    [etat.ambiance, etat.ambiance === 'soiree' ? 'tranquille' : 'soiree'].forEach(a => ['scene', 'perso-1', 'perso-2', 'perso-3', 'perso-4', 'jeu-intrus', 'jeu-note', 'jeu-rafale', 'jeu-quidenous'].forEach(n => { new Image().src = `images/${n}-${a}.webp`; }));
     const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('horsligne');
     if ('serviceWorker' in navigator && !local) {
       // Nouvelle version reçue : on recharge tout seul, mais jamais pendant une partie ou une saisie.
